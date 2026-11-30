@@ -1,39 +1,118 @@
 
-// Mobile navigation menu
+// ===============================
+// MOBILE NAVIGATION
+// ===============================
+
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('.nav');
 
 if (menuButton && navigation) {
+
     menuButton.addEventListener('click', () => {
-        navigation.classList.toggle('open');
+
+        const isOpen = navigation.classList.toggle('open');
+
+        menuButton.setAttribute('aria-expanded', isOpen);
+
+        menuButton.textContent = isOpen ? '✕' : '☰';
+
     });
+
 }
 
-// Automatically update copyright year
-document.querySelectorAll('.year').forEach(el => {
-    el.textContent = new Date().getFullYear();
+// Close menu after clicking navigation link
+
+const navLinks = document.querySelectorAll('.nav a');
+
+navLinks.forEach(link => {
+
+    link.addEventListener('click', () => {
+
+        navigation?.classList.remove('open');
+
+        menuButton?.setAttribute('aria-expanded', 'false');
+
+        if (menuButton) {
+            menuButton.textContent = '☰';
+        }
+
+    });
+
 });
 
-// Contact form functionality
+// Close menu with Escape key
+
+document.addEventListener('keydown', event => {
+
+    if (event.key === 'Escape' && navigation) {
+
+        navigation.classList.remove('open');
+
+        menuButton?.setAttribute('aria-expanded', 'false');
+
+        if (menuButton) {
+            menuButton.textContent = '☰';
+        }
+
+    }
+
+});
+
+
+// ===============================
+// AUTOMATIC COPYRIGHT YEAR
+// ===============================
+
+document.querySelectorAll('.year').forEach(element => {
+
+    element.textContent = new Date().getFullYear();
+
+});
+
+
+// ===============================
+// CONTACT FORM
+// ===============================
+
 const contactForm = document.querySelector('#contactForm');
 
 if (contactForm) {
-    contactForm.addEventListener('submit', (event) => {
+
+    contactForm.addEventListener('submit', event => {
+
         event.preventDefault();
 
         const name = document.querySelector('#name').value.trim();
-        const message = document.querySelector('#formMessage');
 
-        message.textContent =
-        `Thank you, ${name}! This demo form is working, but it is not connected to email.`;
+        const email = document.querySelector('#email').value.trim();
+
+        const userMessage = document.querySelector('#message').value.trim();
+
+        const formMessage = document.querySelector('#formMessage');
+
+        if (!name || !email || !userMessage) {
+
+            formMessage.textContent = 'Please fill in all fields.';
+
+            return;
+
+        }
+
+        formMessage.textContent =
+            `Thank you, ${name}! Your form has been validated successfully.`;
 
         contactForm.reset();
+
     });
+
 }
 
-// Active navigation link
+
+// ===============================
+// ACTIVE NAVIGATION LINK
+// ===============================
+
 const pageSections = document.querySelectorAll('section[id]');
-const navLinks = document.querySelectorAll('.nav a');
 
 if ('IntersectionObserver' in window) {
 
@@ -57,17 +136,15 @@ if ('IntersectionObserver' in window) {
         });
 
     }, {
+
         rootMargin: '-25% 0px -60% 0px'
+
     });
 
     pageSections.forEach(section => {
-        sectionObserver.observe(section);
-    });
-}
 
-// Close mobile menu after clicking a link
-navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-        navigation.classList.remove('open');
+        sectionObserver.observe(section);
+
     });
-});
+
+}
